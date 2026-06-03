@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Clone Ultimate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #0b141a;
+            color: #e9edef;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- LOGIN SCREEN STYLING --- */
+        .login-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #0b141a;
+            z-index: 150;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 24px;
+        }
+        .login-title { color: #00a884; font-size: 22px; font-weight: bold; margin-top: 40px; margin-bottom: 30px; }
+        .login-desc { font-size: 14px; color: #8696a0; text-align: center; line-height: 1.5; margin-bottom: 35px; padding: 0 10px; }
+        .country-selector { width: 100%; max-width: 280px; border-bottom: 1px solid #00a884; padding: 10px 5px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; margin-bottom: 25px; color: #e9edef; }
+        .phone-input-container { display: flex; width: 100%; max-width: 280px; gap: 15px; margin-bottom: 50px; }
+        .cc-box { width: 60px; border-bottom: 1px solid #00a884; padding: 10px 0; text-align: center; font-size: 16px; color: #8696a0; }
+        .number-box { flex: 1; background: none; border: none; border-bottom: 1px solid #00a884; padding: 10px 5px; font-size: 16px; color: #e9edef; outline: none; }
+        .login-btn { background-color: #00a884; color: #0b141a; padding: 12px 35px; border-radius: 20px; font-size: 14px; font-weight: bold; border: none; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.3); margin-top: auto; margin-bottom: 40px; }
+
+        /* --- MAIN APP HUB SYSTEM --- */
+        #mainAppHub { display: none; flex-direction: column; height: 100vh; width: 100%; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 16px 10px 16px; position: relative; }
+        .logo { font-size: 22px; font-weight: bold; color: #e9edef; }
+        .header-icons { display: flex; gap: 20px; font-size: 20px; align-items: center; }
+        .menu-btn { cursor: pointer; padding: 4px 8px; }
+
+        /* Dropdown Menu */
+        .dropdown-menu { position: absolute; top: 55px; right: 12px; background-color: #1f2c34; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); width: 190px; z-index: 100; display: none; padding: 8px 0; }
+        .dropdown-item { padding: 12px 20px; font-size: 15px; color: #e9edef; cursor: pointer; }
+        .dropdown-item:active { background-color: #101d25; }
+
+        /* Search Layout */
+        .search-container { padding: 10px 16px; }
+        .search-bar { background-color: #202c33; border-radius: 20px; display: flex; align-items: center; padding: 10px 16px; gap: 12px; }
+        .search-bar input { background: none; border: none; color: #e9edef; font-size: 15px; width: 100%; outline: none; }
+
+        /* Panels Dynamic Switcher */
+        .screen-panel { flex: 1; overflow-y: auto; display: none; padding: 15px 0; }
+        .screen-panel.active-panel { display: block; }
+
+        /* CHATS LIST VIEW */
+        .start-chatting-title { text-align: center; font-size: 20px; margin-top: 40px; }
+        .start-chatting-desc { text-align: center; font-size: 13px; color: #8696a0; margin: 8px 30px 20px 30px; line-height: 1.4; }
+        .contacts-scroll { display: flex; gap: 15px; padding: 10px 20px; overflow-x: auto; }
+        .contact-card { display: flex; flex-direction: column; align-items: center; min-width: 75px; text-align: center; }
+        .avatar { width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; margin-bottom: 8px; border: 1px solid #374248; }
+        .contact-name { font-size: 12px; color: #8696a0; width: 75px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* LIST GENERIC ROW STYLES */
+        .list-row { display: flex; align-items: center; padding: 12px 16px; gap: 15px; }
+        .row-icon-box { width: 50px; height: 50px; border-radius: 50%; background-color: #202c33; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .row-text { flex: 1; }
+        .row-text h4 { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+        .row-text p { font-size: 13px; color: #8696a0; }
+
+        /* Floating FAB Button */
+        .fab { position: absolute; bottom: 85px; right: 16px; background-color: #00a884; color: #0b141a; padding: 14px 20px; border-radius: 16px; font-size: 15px; font-weight: bold; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; z-index: 5; }
+
+        /* Bottom Nav System */
+        .bottom-nav { background-color: #0b141a; border-top: 1px solid #222d34; display: flex; justify-content: space-around; padding: 8px 0; z-index: 10; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8696a0; font-size: 12px; cursor: pointer; flex: 1; }
+        .nav-item .icon-wrapper { padding: 4px 16px; border-radius: 16px; font-size: 18px; }
+        .nav-item.active { color: #e9edef; font-weight: bold; }
+        .nav-item.active .icon-wrapper { background-color: #103629; color: #d1f4cc; }
+
+        /* Inner Screens Global Framework */
+        .screen-header { display: flex; align-items: center; padding: 20px 16px; gap: 25px; background-color: #0b141a; }
+        .back-btn { font-size: 24px; cursor: pointer; padding: 4px 8px; color: #e9edef; }
+        .screen-title { font-size: 20px; font-weight: 500; }
+
+        /* LINKED DEVICES VIEW SCREEN */
+        .linked-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #0b141a; z-index: 50; display: none; flex-direction: column; }
+        .linked-content { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 30px 24px; text-align: center; }
+        .graphic-container { display: flex; align-items: flex-end; justify-content: center; gap: 15px; margin-bottom: 40px; }
+        .mock-phone { width: 50px; height: 90px; border: 3px solid #e9edef; border-radius: 10px; }
+        .mock-laptop { width: 100px; height: 65px; border: 3px solid #00a884; border-radius: 6px; background-color: #1f2c34; position: relative; }
+        .mock-laptop::after { content: ''; position: absolute; bottom: -8px; left: -15px; width: 130px; height: 6px; background-color: #00a884; border-radius: 3px; }
+        .link-device-btn { background-color: #00a884; color: #0b141a; width: 100%; padding: 14px; border-radius: 25px; font-size: 15px; font-weight: bold; border: none; cursor: pointer; margin-bottom: 20px; margin-top: auto; }
+        .linked-device-item { width: 100%; background-color: #1f2c34; border-radius: 14px; padding: 14px 16px; display: none; align-items: center; gap: 16px; text-align: left; margin-bottom: auto; }
+
+        /* --- REAL WORKING SETTINGS SCREEN --- */
+        .settings-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #0b141a; z-index: 180; display: none; flex-direction: column;
+            overflow-y: auto;
+        }
+        .profile-section {
+            display: flex; align-items: center; padding: 20px 16px; gap: 15px;
+            border-bottom: 1px solid #202c33; margin-bottom: 10px;
+        }
+        .profile-pic {
+            width: 60px; height: 60px; border-radius: 50%; background-color: #00a884;
+            color: #0b141a; font-size: 24px; font-weight: bold; display: flex; align-items: center; justify-content: center;
+        }
+        .settings-item {
+            display: flex; align-items: center; padding: 15px 16px; gap: 20px;
+            cursor: pointer;
+        }
+        .settings-item:active { background-color: #1f2c34; }
+        .settings-item-icon { font-size: 22px; color: #8696a0; width: 30px; text-align: center; }
+
+        /* SCAN QR CODE VIEW SCREEN */
+        .scan-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #000000; z-index: 60; display: none; flex-direction: column; }
+        .scan-content { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 24px; justify-content: space-between; }
+        .scan-desc { font-size: 15px; color: #e9edef; text-align: center; line-height: 1.5; margin-top: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        .scanner-box { width: 270px; height: 270px; border-radius: 24px; position: relative; box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.6); overflow: hidden; border: 2px solid #00a884; }
+        #cameraFeed { width: 100%; height: 100%; object-fit: cover; position: absolute; top:0; left:0; }
+        .scanner-laser { position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(to right, transparent, #00a884, transparent); animation: scanMove 2s linear infinite; z-index: 2; }
+        @keyframes scanMove { 0% { top: 0%; } 50% { top: 100%; } 100% { top: 0%; } }
+        .link-phone-text { color: #00a884; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 35px; z-index: 10; text-shadow: 0 2px 5px rgba(0,0,0,0.9); }
+
+        /* ENTER CODE VIEW SCREEN */
+        .code-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #0b141a; z-index: 70; display: none; flex-direction: column; }
+        .code-content { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 24px; }
+        .code-instructions { font-size: 14px; color: #8696a0; line-height: 1.5; margin-top: 10px; margin-bottom: 40px; }
+        .code-input-container { display: flex; align-items: center; gap: 6px; margin-bottom: auto; }
+        .code-box { width: 35px; height: 50px; background-color: #1f2c34; border: 2px solid transparent; border-radius: 8px; text-align: center; font-size: 22px; color: #e9edef; font-weight: bold; outline: none; text-transform: uppercase; }
+        .code-box:focus { border-color: #00a884; }
+        .hyphen { font-size: 28px; color: #8696a0; margin: 0 4px; }
+
+        /* Notification Toast Alert Box */
+        .toast-popup { position: absolute; bottom: 85px; left: 0; width: 100%; background-color: #1f2c34; padding: 14px 16px; display: none; align-items: center; gap: 15px; z-index: 99; }
+        .toast-avatar { width: 32px; height: 32px; background-color: #00a884; color: #0b141a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- ENTER MOBILE NUMBER LOGIN PAGE SCREEN -->
+    <div class="login-screen" id="appLoginWindow">
+        <div class="login-title">Enter your phone number</div>
+        <div class="login-desc">WhatsApp will need to verify your phone number. Carrier charges may apply.</div>
+        <div class="country-selector"><span>Pakistan</span><span style="color: #00a884; font-size: 12px;">▼</span></div>
+        <div class="phone-input-container">
+            <div class="cc-box">+ 92</div>
+            <input type="tel" class="number-box" id="userDummyPhoneInput" placeholder="300 1234567" maxlength="11" autocomplete="off">
+        </div>
+        <button class="login-btn" onclick="validateAndRouteLogin()">Next</button>
+    </div>
+
+
+    <!-- MAIN WHATSAPP ACTIVE DASHBOARD HUB -->
+    <div id="mainAppHub">
+        <!-- Dashboard Top Header Bar -->
+        <div class="top-header">
+            <div class="logo">WhatsApp</div>
+            <div class="header-icons">
+                <span style="cursor:pointer;" onclick="openDirectCamera()">📷</span>
+                <span class="menu-btn" onclick="toggleMenu(event)">⋮</span>
+            </div>
+            <!-- Interactive Hidden Dropdown Menu -->
+            <div class="dropdown-menu" id="whatsappMenu">
+                <div class="dropdown-item" onclick="openLinkedDevices()">Linked devices</div>
+                <div class="dropdown-item" onclick="openSettingsScreen()">Settings</div>
+            </div>
+        </div>
+
+        <!-- Search Bar Filters -->
+        <div class="search-container">
+            <div class="search-bar">
+                <span>🔍</span>
+                <input type="text" id="contactSearchField" placeholder="Ask Meta AI or Search" oninput="filterDynamicContacts()">
+            </div>
+        </div>
+
+        <!-- TAB 1 CHATS INNER AREA -->
+        <div class="screen-panel active-panel" id="chatsTabPanel" onclick="closeMenu()">
+            <div class="start-chatting-title">Start chatting</div>
+            <div class="start-chatting-desc">Chat with your 142 WhatsApp contacts.</div>
+            
+            <div class="contacts-scroll" id="contactsHorizontalContainer">
+                <div class="contact-card" data-name="asif"><div class="avatar" style="background-color: #311b22; color: #e57373;">A</div><div class="contact-name">Asif</div></div>
+                <div class="contact-card" data-name="abrar"><div class="avatar" style="background-color: #1a237e; color: #9fa8da;">A</div><div class="contact-name">Abrar Husain</div></div>
+                <div class="contact-card" data-name="college friend"><div class="avatar" style="background-color: #004d40; color: #80cbc4;">CF</div><div class="contact-name">College Friend</div></div>
+                <div class="contact-card" data-name="rahman"><div class="avatar" style="background-color: #3e2723; color: #bcaaa4;">RC</div><div class="contact-name">Rahman Cha...</div></div>
+            </div>
+        </div>
+
+        <!-- TAB 2 UPDATES STATUS LOG VIEW AREA -->
+        <div class="screen-panel" id="updatesTabPanel" onclick="closeMenu()">
+            <div class="list-row">
+                <div class="row-icon-box" style="background-color: #103629; color: #00a884;">＋</div>
+                <div class="row-text"><h4>My status</h4><p style="color: #8696a0;">Tap to add status update</p></div>
+            </div>
+            <div style="padding: 10px 16px; font-size: 14px; color: #8696a0; font-weight: bold;">Recent updates</div>
+            <div class="list-row">
+                <div class="row-icon-box" style="border: 2px solid #00a884; padding:2px;">👑</div>
+                <div class="row-text"><h4>Asif</h4><p>Just now</p></div>
+            </div>
+        </div>
+
+        <!-- TAB 3 COMMUNITIES AREA -->
+        <div class="screen-panel" id="communitiesTabPanel" onclick="closeMenu()">
+            <div class="list-row" style="text-align: center; flex-direction: column; padding: 40px 24px;">
+                <div class="row-icon-box" style="width: 80px; height: 80px; font-size: 40px; margin-bottom: 15px;">👥</div>
+                <h3>Stay connected with communities</h3>
+                <p style="color: #8696a0; font-size: 14px; margin-top: 10px; line-height: 1.4;">Communities bring members together in topic-based groups, and make it easy to get organized.</p>
+            </div>
+        </div>
+
+        <!-- TAB 4 CALL LOGS SUMMARY PANEL -->
+        <div class="screen-panel" id="callsTabPanel" onclick="closeMenu()">
+            <div class="list-row">
+                <div class="row-icon-box" style="background-color: #00a884; color: #0b141a;">🔗</div>
+                <div class="row-text"><h4>Create call link</h4><p style="color: #8696a0;">Share a link for your WhatsApp call</p></div>
+            </div>
+            <div style="padding: 10px 16px; font-size: 14px; color: #8696a0; font-weight: bold;">Recent calls</div>
+            <div class="list-row">
+                <div class="row-icon-box">📞</div>
+                <div class="row-text"><h4>College Friend</h4><p style="color: #ef5350;">↙ Missed • Yesterday, 10:45 PM</p></div>
+            </div>
+        </div>
+
+        <!-- Master Switch Action FAB Button -->
+        <div class="fab" id="bottomFloatingActionBtn"><span>💬+</span> Send message</div>
+
+        <!-- Alert Notification Box -->
+        <div class="toast-popup" id="notificationToast">
+            <div class="toast-avatar">✓</div>
+            <div style="font-size: 14px;">Device linked successfully!</div>
+        </div>
+
+        <!-- Bottom Nav Navigation System -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchActiveTab(this, 'chatsTabPanel', '💬+ Send message')">
+                <div class="icon-wrapper">💬</div><div>Chats</div>
+            </div>
+            <div class="nav-item" onclick="switchActiveTab(this, 'updatesTabPanel', '📷 Add Status')">
+                <div class="icon-wrapper">⭕</div><div>Updates</div>
+            </div>
+            <div class="nav-item" onclick="switchActiveTab(this, 'communitiesTabPanel', '👥 Start Community')">
+                <div class="icon-wrapper">👥</div><div>Communities</div>
+            </div>
+            <div class="nav-item" onclick="switchActiveTab(this, 'callsTabPanel', '📞 New Call')">
+                <div class="icon-wrapper">📞</div><div>Calls</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LINKED DEVICES SCREEN -->
+    <div class="linked-screen" id="linkedDevicesScreen">
+        <div class="screen-header"><span class="back-btn" onclick="closeLinkedDevices()">←</span><div class="screen-title">Linked devices</div></div>
+        <div class="linked-content">
+            <div class="graphic-container"><div class="mock-phone"></div><div class="mock-laptop"></div></div>
+            <div id="initialDescriptionPanel">
+                <div style="font-size: 21px; margin-bottom: 15px;">Use WhatsApp on other devices</div>
+            </div>
+            <div class="linked-device-item" id="connectedDeviceRow">
+                <div style="font-size: 24px;">💻</div>
+                <div><h4>Google Chrome (Windows)</h4><p style="color: #00a884; font-size:13px;">Active • Just now</p></div>
+            </div>
+            <button class="link-device-btn" onclick="openScanQR()">Link a device</button>
+        </div>
+    </div>
+
+    <!-- --- SETTINGS SCREEN PANEL --- -->
+    <div class="settings-screen" id="appSettingsScreen">
+        <div class="screen-header"><span class="back-btn" onclick="closeSettingsScreen()">←</span><div class="screen-title">Settings</div></div>
+        
+        <div class="profile-section">
+            <div class="profile-pic" id="profileInitial">0</div>
+            <div>
+                <h3 id="profilePhoneDisplay">+92 03118454254</h3>
+                <p style="color: #8696a0; font-size: 14px; margin-top: 4px;">Available</p>
+            </div>
+        </div>
+
+        <div class="settings-item">
+            <div class="settings-item-icon">🔑</div>
+            <div><h4>Account</h4><p style="color: #8696a0; font-size: 13px; margin-top: 2px;">Security notifications, change number</p></div>
+        </div>
+        <div class="settings-item">
+            <div class="settings-item-icon">🔒</div>
+            <div><h4>Privacy</h4><p style="color: #8696a0; font-size: 13px; margin-top: 2px;">Block contacts, disappearing messages</p></div>
+        </div>
+        <div class="settings-item">
+            <div class="settings-item-icon">💬</div>
+            <div><h4>Chats</h4><p style="color: #8696a0; font-size: 13px; margin-top: 2px;">Theme, wallpapers, chat history</p></div>
+        </div>
+        <div class="settings-item">
+            <div class="settings-item-icon">🔔</div>
+            <div><h4>Notifications</h4><p style="color: #8696a0; font-size: 13px; margin-top: 2px;">Message, group & call tones</p></div>
+        </div>
+        <div class="settings-item" onclick="alert('System Storage Status: 0.00 KB used')">
+            <div class="settings-item-icon">🔄</div>
+            <div><h4>Storage and data</h4><p style="color: #8696a0; font-size: 13px; margin-top: 2px;">Network usage, auto-download</p></div>
+        </div>
+    </div>
+
+    <!-- CAMERA QR LIVE SCANNER MODULE SCREEN -->
+    <div class="scan-screen" id="scanQRScreen">
+        <div class="screen-header" style="z-index: 10;"><span class="back-btn" onclick="closeScanQR()">←</span><div class="screen-title">Scan QR code</div></div>
+        <div class="scan-content">
+            <div class="scan-desc">Open web.whatsapp.com on your computer or desktop view to scan.</div>
+            <div class="scanner-box">
+                <video id="cameraFeed" autoplay playsinline></video>
+                <div class="scanner-laser"></div>
+            </div>
+            <div class="link-phone-text" onclick="openCodeScreen()">Link with phone number instead</div>
+        </div>
+    </div>
+
+    <!-- KEYCODE DIGITS ENTRY SCREEN -->
+    <div class="code-screen" id="enterCodeScreen">
+        <div class="screen-header"><span class="back-btn" onclick="closeCodeScreen()">←</span><div class="screen-title">Enter code</div></div>
+        <div class="code-content">
+            <div class="code-instructions">Enter the 8-character code shown on your other system device.</div>
+            <div class="code-input-container">
+                <input type="text" class="code-box" id="b1" maxlength="1" oninput="moveNext(this, 'b2')">
+                <input type="text" class="code-box" id="b2" maxlength="1" oninput="moveNext(this, 'b3')">
+                <input type="text" class="code-box" id="b3" maxlength="1" oninput="moveNext(this, 'b4')">
+                <input type="text" class="code-box" id="b4" maxlength="1" oninput="moveNext(this, 'b5')">
+                <span class="hyphen">-</span>
+                <input type="text" class="code-box" id="b5" maxlength="1" oninput="moveNext(this, 'b6')">
+                <input type="text" class="code-box" id="b6" maxlength="1" oninput="moveNext(this, 'b7')">
+                <input type="text" class="code-box" id="b7" maxlength="1" oninput="moveNext(this, 'b8')">
+                <input type="text" class="code-box" id="b8" maxlength="1" oninput="autoLinkProcess(this)">
+            </div>
+            <div class="warning-text" style="margin-top: 35px;">Never enter a code if you didn't request it.</div>
+        </div>
+    </div>
+
+    <script>
+        let localStream = null;
+        const menu = document.getElementById('whatsappMenu');
+        const loginWindow = document.getElementById('appLoginWindow');
+        const mainAppHub = document.getElementById('mainAppHub');
+        const linkedScreen = document.getElementById('linkedDevicesScreen');
+        const settingsScreen = document.getElementById('appSettingsScreen');
+        const scanScreen = document.getElementById('scanQRScreen');
+        const codeScreen = document.getElementById('enterCodeScreen');
+        const toast = document.getElementById('notificationToast');
+        const textPanel = document.getElementById('initialDescriptionPanel');
+        const activeDeviceRow = document.getElementById('connectedDeviceRow');
+        const videoElement = document.getElementById('cameraFeed');
+
+        // LOGIN VALIDATION ENGINE
+        function validateAndRouteLogin() {
+            const numField = document.getElementById('userDummyPhoneInput').value;
+            if(numField.trim() === "") {
+                alert("Please enter a mobile phone number to proceed.");
+                return;
+            }
+            // Dynamic Profile Number Mapping
+            document.getElementById('profilePhoneDisplay').innerText = "+92 " + numField;
+            document.getElementById('profileInitial').innerText = numField.charAt(0);
+            
+            loginWindow.style.display = 'none';
+            mainAppHub.style.display = 'flex';
+        }
+
+        function toggleMenu(event) {
+            event.stopPropagation();
+            menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+        }
+        function closeMenu() { menu.style.display = 'none'; }
+        
+        function openLinkedDevices() { closeMenu(); linkedScreen.style.display = 'flex'; mainAppHub.style.display = 'none'; }
+        function closeLinkedDevices() { linkedScreen.style.display = 'none'; mainAppHub.style.display = 'flex'; }
+
+        // FIXED: SETTINGS VISIBILITY MANAGER WITH PROPER ROUTING
+        function openSettingsScreen() { 
+            closeMenu(); 
+            settingsScreen.style.display = 'flex'; 
+            mainAppHub.style.display = 'none'; // Background panel hides completely
+        }
+        function closeSettingsScreen() { 
+            settingsScreen.style.display = 'none'; 
+            mainAppHub.style.display = 'flex'; // Brings you back flawlessly to Chats view
+        }
+
+        // LIVE SYSTEM CAMERA ENGINE
+        async function startCamera() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                videoElement.srcObject = localStream;
+            } catch (err) {
+                console.warn("Camera hardware access missing:", err);
+            }
+        }
+        function stopCamera() {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+        }
+
+        function openScanQR() { scanScreen.style.display = 'flex'; startCamera(); }
+        function closeScanQR() { scanScreen.style.display = 'none'; stopCamera(); }
+        function openCodeScreen() { codeScreen.style.display = 'flex'; }
+        function closeCodeScreen() { codeScreen.style.display = 'none'; }
+        function openDirectCamera() { openScanQR(); }
+
+        // NAVIGATION SWITCHER TABS
+        function switchActiveTab(element, panelId, fabText) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.screen-panel').forEach(p => p.classList.remove('active-panel'));
+            
+            element.classList.add('active');
+            document.getElementById(panelId).classList.add('active-panel');
+            document.getElementById('bottomFloatingActionBtn').innerHTML = fabText;
+        }
+
+        // AUTO CONTACT FILTER ENGINE
+        function filterDynamicContacts() {
+            const query = document.getElementById('contactSearchField').value.toLowerCase();
+            document.querySelectorAll('.contact-card').forEach(card => {
+                const name = card.getAttribute('data-name');
+                card.style.display = name.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        function moveNext(current, nextInputId) {
+            if (current.value.length >= 1 && nextInputId !== '') {
+                document.getElementById(nextInputId).focus();
+            }
+        }
+
+        function autoLinkProcess(current) {
+            if (current.value.length >= 1) {
+                current.blur();
+                setTimeout(() => {
+                    closeCodeScreen();
+                    closeScanQR();
+                    textPanel.style.display = 'none';
+                    activeDeviceRow.style.display = 'flex'; 
+
+                    toast.style.display = 'flex';
+                    setTimeout(() => { toast.style.display = 'none'; }, 4000);
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
